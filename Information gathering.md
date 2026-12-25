@@ -1,193 +1,453 @@
-# Information gathering start from here.
+# Information Gathering & Web Reconnaissance
 
-##  who is enumeration 
-[  find out info for domain registry ]
- Tools: whois 
+## 1. WHOIS Enumeration
 
-##  Digging DNS 
-[ Finding DNS record information ]
-Tools Use: dig, nslookup, host, dnsenum, fierce, dnsrecon, theHervester & Online DNS lookup service.
+**Definition:** WHOIS is a protocol used to retrieve information about a registered domain name.
 
-##  Subdomain Enumeration 
-* Development and staging environment
-* Hidden login portals
-* Legacy Applications 
-* Sensitive Information
+**Purpose:**
+- Find domain registration information.
+- Identify the domain registrar.
+- Find registration and expiration dates.
+- Identify name servers.
+- Find available registrant information.
 
-There are two types of subdomain enumeration: 1. Active Subdomain Enumeration & 2. Passive Subdomain Enumeration.
+**Tool Used:** `whois`
+
+```bash
+whois example.com
+```
+
+---
+
+## 2. DNS Enumeration (Digging DNS)
+
+**Definition:** DNS enumeration is the process of collecting information about a domain's DNS records and infrastructure.
+
+**Purpose:**
+- Discover IP addresses associated with a domain.
+- Identify DNS name servers.
+- Find mail servers.
+- Identify other DNS records.
+- Understand the domain's DNS infrastructure.
+
+**Tools Used:**
+- `dig`
+- `nslookup`
+- `host`
+- `dnsenum`
+- `fierce`
+- `dnsrecon`
+- `theHarvester`
+- Online DNS Lookup Services
+
+---
+
+## 3. Subdomain Enumeration
+
+**Definition:** Subdomain enumeration is the process of discovering subdomains associated with a target domain.
+
+**Why Is Subdomain Enumeration Important?**
+
+Subdomains may reveal:
+
+- Development and staging environments.
+- Hidden login portals.
+- Legacy applications.
+- Additional web applications.
+- Potentially exposed information.
+
+### Types of Subdomain Enumeration
+
+There are two main types:
 
 1. Active Subdomain Enumeration
-This involves directly interacting with the target domain's DNS servers to uncover subdomains. Like: DNS zone transfer, brute-force enumeration.
-
-### Tools for bruteforce: ffuf, dnsenum, gobuster
-
 2. Passive Subdomain Enumeration
-This relies on external sources of information to discover subdomains without directly querying the target's DNS servers. resources from , Certificate Transparency (CT) logs, search engines, various online tools.
 
-Tools Used for DNS 
- ### DNSEnum: The tool offers several key functions:
+### 3.1 Active Subdomain Enumeration
 
-- DNS Record Enumeration
-- Zone Transfer Attempts
-- Subdomain Brute-Forcing
-- Google Scraping
-- Reverse Lookup
-- WHOIS Lookups
+**Definition:** Active subdomain enumeration involves directly interacting with the target's infrastructure to discover subdomains.
 
-``` 
-dnsenum --enum inlanefreight.com -f /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -r 
+**Common Techniques:**
+- DNS Zone Transfer attempts.
+- DNS brute-force enumeration.
+- DNS record queries.
+
+**Tools Used:**
+- `ffuf`
+- `dnsenum`
+- `gobuster`
+- `dnsrecon`
+- `fierce`
+
+### 3.2 Passive Subdomain Enumeration
+
+**Definition:** Passive subdomain enumeration involves collecting subdomain information from external sources without directly querying the target's DNS infrastructure.
+
+**Common Information Sources:**
+- Certificate Transparency (CT) Logs.
+- Search Engines.
+- Public DNS Datasets.
+- Online Reconnaissance Tools.
+- Publicly available databases.
+
+**Tools Used:**
+- `crt.sh`
+- `Censys`
+- `theHarvester`
+
+---
+
+## 4. DNS Enumeration Tools
+
+### 4.1 DNSenum
+
+**Definition:** DNSenum is a DNS enumeration tool that collects information about a target domain.
+
+**Key Features:**
+- DNS Record Enumeration.
+- DNS Zone Transfer Attempts.
+- Subdomain Brute-Forcing.
+- Google Search Scraping.
+- Reverse Lookup.
+- WHOIS Lookups.
+
+**Example Command:**
+
+```bash
+dnsenum --enum example.com \
+-f /usr/share/seclists/Discovery/DNS/subdomains-top1million-20000.txt -r
 ```
 
-### DNS Zone Transfers
+### 4.2 DNS Zone Transfer
 
-DNS Zone Transfer is the process of transferring DNS records from a primary DNS server to a secondary DNS server. If misconfigured, it can expose all DNS records and help security researchers discover subdomains and other infrastructure information.
+**Definition:** DNS Zone Transfer (AXFR) is the process of transferring DNS records from a primary DNS server to a secondary DNS server.
 
-**What we can get after a successful zone transfer**
-- Subdomains: A complete list of subdomains
-- IP Addresses
-- Name Server Records
+If a DNS server is misconfigured and allows unauthorized zone transfers, it may expose DNS information.
 
-``` 
-dig axfr @nsztm1.digi.ninja zonetransfer.me 
+**Information We May Discover:**
+- Subdomains.
+- Associated IP Addresses.
+- Name Server (NS) Records.
+- Other DNS Records.
+
+**Example Command:**
+
+```bash
+dig axfr @nsztm1.digi.ninja zonetransfer.me
 ```
 
+> **Note:** Zone transfers are normally restricted to authorized secondary DNS servers. Unauthorized access due to misconfiguration can expose DNS information.
 
-### Virtual Hosts
+---
 
-A Virtual Host allows multiple websites to run on a single web server or IP address using different hostnames.
+## 5. Virtual Host (VHost) Enumeration
 
-There are three types of virtual hosting, 
-1. Name-based Virtual Hosting
-2. IP-Based Virtual Hosting
-3. Port-Based Virtual Hosting
+### What Is a Virtual Host?
 
-**Virtual Host Discovery Tools**
-- gobuster
-- feroxbuster
-- ffuf
+**Definition:** A Virtual Host allows multiple websites to run on the same web server or IP address using different hostnames.
 
-**VHost enumeration by gobuster**
+### Types of Virtual Hosting
 
-```
-gobuster vhost -u http://example.com -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt --append-domain
-```
+1. **Name-Based Virtual Hosting:** Multiple websites share an IP address and are identified by their hostname.
+2. **IP-Based Virtual Hosting:** Different websites use different IP addresses.
+3. **Port-Based Virtual Hosting:** Different websites or services are hosted on different ports.
 
-```
-gobuster vhost -u http://154.57.164.76:40781/ -w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt --append-domain --domain inlanefreight.htb
-```
+### Virtual Host Discovery Tools
 
-**Subdomain Finding using Certificate Transparency log**
+- `gobuster`
+- `feroxbuster`
+- `ffuf`
 
- Tools Use : 
-- crt.sh
-- Censys
+### VHost Enumeration Using Gobuster
 
-**crt.sh lookup**
+**Example 1:**
 
+```bash
+gobuster vhost \
+-u http://example.com \
+-w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt \
+--append-domain
 ```
 
+**Example 2: HTB Lab**
+
+```bash
+gobuster vhost \
+-u http://154.57.164.76:40781/ \
+-w /usr/share/seclists/Discovery/DNS/subdomains-top1million-110000.txt \
+--append-domain \
+--domain inlanefreight.htb
+```
+
+---
+
+## 6. Subdomain Enumeration Using Certificate Transparency Logs
+
+### What Are Certificate Transparency Logs?
+
+**Definition:** Certificate Transparency (CT) Logs are publicly accessible records of issued SSL/TLS certificates.
+
+These certificates may contain domain names and subdomains, making CT logs useful for passive subdomain enumeration.
+
+**Tools Used:**
+- `crt.sh`
+- `Censys`
+
+### crt.sh Lookup
+
+**Example Command:**
+
+```bash
 curl -s "https://crt.sh/?q=facebook.com&output=json" | jq -r '.[]
- | select(.name_value | contains("dev")) | .name_value' | sort -u
+| select(.name_value | contains("dev")) | .name_value' | sort -u
 ```
 
+**Command Explanation:**
 
-### Fingerprinting
+- `curl -s`: Retrieves data silently from crt.sh.
+- `output=json`: Requests JSON output.
+- `jq`: Processes JSON data.
+- `select()`: Filters matching certificate entries.
+- `contains("dev")`: Finds entries containing `dev`.
+- `sort -u`: Sorts results and removes duplicates.
 
-Fingerprinting serves as a cornerstone of web reconnaissance for several reasons:
-- Targeted Attacks
-- Identifying Misconfigurations
-- Prioritising Targets
-- Building a Comprehensive Profile
+---
 
-There are several techniques used for web server and technology fingerprinting:
-- Banner Grabbing
-- Analysing HTTP Headers
-- Probing for Specific Responses
-- Analysing Page Content
+## 7. Web Technology Fingerprinting
 
-Tools Use for Fingerprinting
-- wappalyzer
-- builwith
-- whatweb
-- nmap
-- netcraft
-- wafw00f
+**Definition:** Fingerprinting is the process of identifying the technologies, software, and infrastructure used by a web application.
 
+### Why Is Fingerprinting Important?
 
- Banner Grabbing by cURL 
- ```
- curl -I inlanefreight.com
- ```
- 
- Web Application Firewalls (WAF) detection by wafw00f
- ```
- wafw00f inlanefreight.com
- ```
- 
- Vulnerability Assesment by Nito
- ```
- nikto -h inlanefreight.com -Tuning b
- ```
- 
- ### Web Crawling 
- 
- Web crawling gives us extracting valuable information
-- Links (Internal and External)
-- Comments
-- Metadata
-- Sensitive Files
+- **Targeted Testing:** Helps identify technologies that need further security testing.
+- **Identifying Misconfigurations:** Helps detect potentially insecure configurations.
+- **Prioritizing Targets:** Helps prioritize applications and components for further investigation.
+- **Building a Profile:** Helps understand the target's technology stack.
 
- **robots.txt in Web Reconnaissance**
- - Uncovering Hidden Directories
- - Mapping Web Structure
- - Ditecting Crawler Traps : : Some websites intentionally include "honeypot" directories in robots.txt to lure malicious bots. Identifying such traps can provide insights into the target's security awareness and defensive measures.
- 
- ### Web Recon and .well-known
- 
- i.e, https://example.com/.well-known/openid-configuration
- 
- .well-known URI suffix
- - security.txt
- - /.well-known/change-password
- - openid-configuration
- - assetlinks.json
- - mta-sts.txt
- 
- ### Creepy Crawlies
- 
- Tools Use in Crawling
- - Burp suite spider
- - OWASP ZAP
- - Scraapy ```pip3 install scrapy```
- - Apache Nutch
- - ReconSpider
- 
-### Automating Recon
-Why Automating Reconnaissance need
-- Efficiency
-- Scalability
-- Consistency
-- Comprehensive Coverage
-- Integration
+### Fingerprinting Techniques
 
+1. **Banner Grabbing:** Collecting information from service banners.
+2. **HTTP Header Analysis:** Examining HTTP response headers.
+3. **Response Probing:** Observing how a server responds to specific requests.
+4. **Page Content Analysis:** Identifying technologies through HTML, scripts, and other page content.
 
-Reconnaissance Frameworks
+### Fingerprinting Tools
+
+- `Wappalyzer`
+- `BuiltWith`
+- `WhatWeb`
+- `Nmap`
+- `Netcraft`
+- `WAFW00F`
+
+### 7.1 Banner Grabbing Using cURL
+
+**Definition:** Banner grabbing is a technique used to collect information about a server or service through its responses.
+
+**Command:**
+
+```bash
+curl -I https://example.com
+```
+
+`-I` retrieves HTTP response headers.
+
+### 7.2 WAF Detection Using wafw00f
+
+**Definition:** A Web Application Firewall (WAF) helps protect web applications by filtering and monitoring HTTP traffic.
+
+`wafw00f` is a tool used to identify whether a website is protected by a known WAF.
+
+**Command:**
+
+```bash
+wafw00f https://example.com
+```
+
+### 7.3 Vulnerability Assessment Using Nikto
+
+**Definition:** Nikto is a web server scanning tool that checks for potentially dangerous files, outdated software, and common server misconfigurations.
+
+**Command:**
+
+```bash
+nikto -h https://example.com -Tuning b
+```
+
+---
+
+## 8. Web Crawling
+
+**Definition:** Web crawling is the process of automatically discovering and collecting information from web pages by following links.
+
+### What Information Can Web Crawling Discover?
+
+- Internal Links.
+- External Links.
+- HTML Comments.
+- Page Metadata.
+- JavaScript References.
+- Publicly accessible files.
+- Website Structure.
+
+### 8.1 robots.txt in Web Reconnaissance
+
+**Definition:** `robots.txt` is a file that provides instructions to web crawlers about which parts of a website they should or should not crawl.
+
+**Why Is robots.txt Important?**
+
+- **Discovering Paths:** May reveal interesting directories and URLs.
+- **Mapping Website Structure:** Provides clues about the website's organization.
+- **Identifying Crawl Restrictions:** Shows which paths website owners ask crawlers to avoid.
+- **Identifying Honeypot Paths:** May reveal paths used to monitor unwanted crawler activity.
+
+**Example:**
+
+```text
+https://example.com/robots.txt
+```
+
+> **Important:** robots.txt is not an access-control mechanism. Disallowed paths may still be publicly accessible.
+
+---
+
+## 9. Web Reconnaissance and .well-known URIs
+
+**Definition:** The `.well-known` URI path is a standardized location used by websites to expose specific service information and configuration files.
+
+**Example:**
+
+```text
+https://example.com/.well-known/openid-configuration
+```
+
+### Common .well-known Resources
+
+| Resource | Purpose |
+|---|---|
+| `security.txt` | Provides security contact information and vulnerability disclosure instructions. |
+| `change-password` | Provides a standardized location for password-change functionality. |
+| `openid-configuration` | Provides OpenID Connect provider configuration. |
+| `assetlinks.json` | Establishes relationships between websites and Android applications. |
+| `mta-sts.txt` | Provides SMTP MTA Strict Transport Security policy information. |
+
+**Example URLs:**
+
+```text
+https://example.com/.well-known/security.txt
+https://example.com/.well-known/change-password
+https://example.com/.well-known/openid-configuration
+https://example.com/.well-known/assetlinks.json
+https://example.com/.well-known/mta-sts.txt
+```
+
+---
+
+## 10. Web Crawling Tools (Creepy Crawlies)
+
+### Common Crawling Tools
+
+**1. Burp Suite Spider / Crawler**
+- Discovers website content and links.
+- Maps application structure.
+
+**2. OWASP ZAP**
+- Provides automated crawling.
+- Discovers web pages and application resources.
+
+**3. Scrapy**
+- A Python framework for extracting information from websites.
+
+Installation:
+
+```bash
+pip3 install scrapy
+```
+
+**4. Apache Nutch**
+- An extensible and scalable web crawling framework.
+
+**5. ReconSpider**
+- A reconnaissance crawler that collects information from websites.
+
+---
+
+## 11. Automating Reconnaissance
+
+### Why Automate Reconnaissance?
+
+Automation helps make reconnaissance more efficient and organized.
+
+**Benefits:**
+
+1. **Efficiency:** Reduces repetitive manual work.
+2. **Scalability:** Makes it easier to handle multiple targets.
+3. **Consistency:** Helps maintain a repeatable workflow.
+4. **Comprehensive Coverage:** Helps collect information from multiple sources.
+5. **Integration:** Allows different reconnaissance tools to work together.
+
+### Reconnaissance Frameworks and Tools
+
 - FinalRecon
 - Recon-ng
 - theHarvester
 - SpiderFoot
 - OSINT Framework
 
-**FinalRecon**
-FinalRecon offers a wealth of recon information:
-- Header Information
-- Whois Lookup
-- SSL Certificate Information
-- Crawler
-- Internal/External Links
-- Images, robots.txt, sitemap.xml
-- Links in JavaScript, Wayback Machine
-- DNS Enumeration
-- Subdomain Enumeration
-- Directory Enumeration
-- Wayback Machine
+### 11.1 FinalRecon
+
+**Definition:** FinalRecon is an automated web reconnaissance tool that collects information about a target domain.
+
+**Key Features:**
+
+- HTTP Header Information.
+- WHOIS Lookup.
+- SSL Certificate Information.
+- Web Crawling.
+- Internal and External Link Discovery.
+- Image Discovery.
+- robots.txt Analysis.
+- sitemap.xml Analysis.
+- JavaScript Link Extraction.
+- Wayback Machine Integration.
+- DNS Enumeration.
+- Subdomain Enumeration.
+- Directory Enumeration.
+
+---
+
+## 12. Quick Revision
+
+| Topic | Definition |
+|---|---|
+| WHOIS | Collecting domain registration information. |
+| DNS Enumeration | Collecting DNS records and infrastructure information. |
+| Subdomain Enumeration | Discovering subdomains associated with a domain. |
+| Active Enumeration | Directly interacting with target infrastructure to discover information. |
+| Passive Enumeration | Collecting information from external public sources. |
+| DNS Zone Transfer | Transferring DNS records between DNS servers. |
+| Virtual Host | Hosting multiple websites on a server using different hostnames, IPs, or ports. |
+| Fingerprinting | Identifying technologies and software used by a web application. |
+| Banner Grabbing | Collecting service information from server responses. |
+| WAF | A security layer that filters and monitors web traffic. |
+| Web Crawling | Automatically discovering pages and links on a website. |
+| robots.txt | Provides crawling instructions to web crawlers. |
+| .well-known | A standardized location for specific website resources. |
+| Automation | Using tools and scripts to perform repetitive reconnaissance tasks. |
+
+---
+
+## 13. Important Learning Points
+
+- Information Gathering is an important part of Web Reconnaissance.
+- WHOIS helps identify domain registration details.
+- DNS enumeration helps understand domain infrastructure.
+- Subdomain enumeration helps discover additional web assets.
+- Active and Passive enumeration use different discovery methods.
+- Virtual Host enumeration can reveal websites hosted on the same server.
+- Certificate Transparency logs are useful for passive subdomain discovery.
+- Fingerprinting helps identify the target's technology stack.
+- Web crawling helps map the application's structure.
+- Automation makes reconnaissance more efficient and repeatable.
+
+**Lab Practice:** Use these techniques only on HTB labs, CTF environments, or systems where you have explicit authorization to perform security testing.
